@@ -1,8 +1,6 @@
-import random
+import random, subprocess
 
 # A game of battleships
-
-p1grid = [[False for _ in range(10)] for _ in range(10)]
 
 def populateGrid(length):
     if not(11 > length > 0):
@@ -36,36 +34,52 @@ def populateGrid(length):
                 cells = [(i,x) for i in range(min(y,y2),max(y,y2)+1)]
                 
 
-            if not any(p1grid[a][b] for a,b in cells):
+            if not any(grid[a][b] for a,b in cells):
                 for a,b in cells:
-                    p1grid[a][b] = True
+                    grid[a][b] = True
                 break
-            
-        
-
-
-
 
 def seeGrid():
-    for x in p1grid:
-        for y in x:
-            if y:
-                print("■",end=" ")
-            else:
-                print("□",end=" ")
-        print()
+    print("  1 2 3 4 5 6 7 8 9 10")
+    for k,v in enumerate(sightgrid):
+        row = " ".join(v)
+        print(chr(k+ord("A")),row)
 
+def clear():
+    subprocess.run(["clear"], check=True)
+
+grid = [[False for _ in range(10)] for _ in range(10)]
 populateGrid(2)
 populateGrid(3)
 populateGrid(3)
 populateGrid(4)
 populateGrid(5)
-seeGrid()
+sightgrid = [["□" for _ in range(10)] for _ in range(10)]
 
-choice = input("Enter a grid code: ")
-col = int(choice[0])-1
-row = int(ord(choice[1].lower())-97)
-if p1grid[row][col] == True:
-    print("Hit!")
-else:
-    print("Miss!")
+clear()
+print("Welcome to Batteships!\n\nEnter a grid code to attack a certain square.")
+print("If there is a ship there, it will be marked with an X, and an • if you miss.")
+print("\nYou have to take down:\nDestroyer (2)\nSubmarine (3)\nCruiser (3)\nBattleship (4)\nAircraft carrier (5)")
+proceed = input("\nNow that you know how to play, press Enter to continue. ")
+while True:
+    clear()
+
+    if sum(row.count("X") for row in sightgrid) == 17:
+        print("You win!")
+        break
+    seeGrid()
+    x = input("Enter a grid code (e.g. 10-A): ")
+    while True:
+        try:
+            parse = x.split("-")
+            row = int(parse[0])-1
+            col = int(ord(parse[1].upper()))-ord("A")
+            if grid[col][row] == True:
+                sightgrid[col][row] = "X"
+                break
+            else:
+                sightgrid[col][row] = "•"
+                break
+        except:
+            print("Invalid, try again")
+            inp = input("Enter a grid code (e.g. 10-A): ")
